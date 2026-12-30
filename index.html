@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ara's FX" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Ara's Currency Tracker</title>
+  <style>
+    :root {
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.72);
+      --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      --glass-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-border: rgba(255, 255, 255, 0.26);
+      --glass-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      --good: #4ade80;
+      --bad: #f87171;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 36px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      background: linear-gradient(160deg, #061326 0%, #0f2942 52%, #061820 100%);
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(60px); z-index: 0; pointer-events: none; opacity: 0.55;
+      animation: floatOrb 15s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 280px; height: 280px; top: -70px; right: -70px; background: radial-gradient(circle, #34d399 0%, transparent 70%); }
+    .orb-2 { width: 260px; height: 260px; bottom: 8%; left: -80px; background: radial-gradient(circle, #38bdf8 0%, transparent 70%); animation-delay: -6s; }
+    @keyframes floatOrb { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(20px,28px) scale(1.08); } }
+
+    .app { position: relative; z-index: 1; width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+    .liquid {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 26px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; }
+    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px; }
+    .subtitle { font-size: 0.72rem; color: var(--muted); }
+    .pill {
+      font-size: 0.74rem; font-weight: 600; color: var(--text); padding: 7px 12px; border-radius: 999px;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.14); cursor: pointer;
+    }
+
+    .conv-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 10px; }
+    .field {
+      width: 100%; border-radius: 16px; padding: 11px 12px; color: var(--text); font-size: 0.95rem; font-weight: 600;
+      border: 1px solid var(--glass-border); background: rgba(255,255,255,0.12); outline: none;
+    }
+    select.field option { background: #0f172a; color: #f8fafc; }
+    .swap-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.16); color: var(--text); font-size: 1.05rem; cursor: pointer;
+    }
+    .result-box {
+      margin-top: 14px; padding: 14px; border-radius: 20px;
+      background: var(--glass-strong); border: 1px solid rgba(255,255,255,0.16);
+    }
+    .result-big { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.8px; }
+    .result-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .section-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 10px; }
+    .rate-list { display: flex; flex-direction: column; gap: 8px; }
+    .rate-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-radius: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .rate-code { font-weight: 700; font-size: 0.92rem; }
+    .rate-name { font-size: 0.72rem; color: var(--muted); }
+    .rate-val { font-weight: 700; font-size: 0.95rem; text-align: right; }
+    .delta-pos { color: var(--good); font-size: 0.72rem; font-weight: 700; }
+    .delta-neg { color: var(--bad); font-size: 0.72rem; font-weight: 700; }
+
+    .chart-wrap { width: 100%; height: 150px; }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); padding: 0 4px; }
+    .error { color: #fecaca; font-size: 0.8rem; margin-top: 8px; }
+    .credit { text-align: center; font-size: 0.72rem; color: rgba(255,255,255,0.52); }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <main class="app">
+    <header>
+      <div>
+        <h1>Ara's Currency Tracker</h1>
+        <div class="subtitle">Liquid Glass FX • LKR Focus</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="status" class="pill">පූරණය...</span>
+        <button id="refreshBtn" class="pill">↻</button>
+      </div>
+    </header>
+
+    <section class="liquid">
+      <div class="section-title">Instant Converter</div>
+      <input id="amountInput" class="field" type="number" min="0" step="any" value="100" placeholder="මුදල ඇතුළත් කරන්න" />
+      <div class="conv-row">
+        <select id="fromCurr" class="field"></select>
+        <button id="swapBtn" class="swap-btn" title="මාරු කරන්න">⇄</button>
+        <select id="toCurr" class="field"></select>
+      </div>
+      <div class="result-box">
+        <div id="resultBig" class="result-big">--</div>
+        <div id="resultSub" class="result-sub">Rate ලබාගනිමින්...</div>
+      </div>
+      <div id="error" class="error"></div>
+    </section>
+
+    <section class="liquid">
+      <div class="section-title">LKR Watchlist (1 Unit → LKR)</div>
+      <div id="watchlist" class="rate-list"></div>
+    </section>
+
+    <section class="liquid">
+      <div class="section-title"><span id="chartTitle">7-Day Trend (USD → LKR)</span></div>
+      <div class="chart-wrap">
+        <canvas id="trendCanvas"></canvas>
+      </div>
+    </section>
+
+    <div class="footer">
+      <span id="updated">අවසන් යාවත්කාලීනය: --</span>
+      <span>Offline Cache Enabled</span>
+    </div>
+    <div class="credit">Designed for Ara's Currency Tracker</div>
+  </main>
+
+  <script>
+    const CURRENCIES = [
+      ["LKR", "ශ්‍රී ලංකා රුපියල්"],
+      ["USD", "US Dollar"],
+      ["EUR", "Euro"],
+      ["GBP", "British Pound"],
+      ["AUD", "Australian Dollar"],
+      ["AED", "UAE Dirham"],
+      ["SAR", "Saudi Riyal"],
+      ["JPY", "Japanese Yen"],
+      ["INR", "Indian Rupee"]
+    ];
+    const WATCH_CODES = ["USD", "EUR", "GBP", "AUD", "AED", "SAR", "JPY"];
+    const ALLOWED_HOSTS = new Set(["api.frankfurter.app", "open.er-api.com"]);
+
+    const $ = (id) => document.getElementById(id);
+
+    let state = {
+      amount: 100,
+      from: "USD",
+      to: "LKR",
+      ratesFromBase: {},
+      lkrRates: {},
+      history: [],
+      offline: false,
+      savedAt: null
+    };
+
+    function isSafeUrl(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        return u.protocol === "https:" && ALLOWED_HOSTS.has(u.hostname);
+      } catch {
+        return false;
+      }
+    }
+
+    function initSelects() {
+      const fromEl = $("fromCurr");
+      const toEl = $("toCurr");
+      CURRENCIES.forEach(([code, label]) => {
+        const o1 = document.createElement("option");
+        o1.value = code; o1.textContent = `${code} — ${label}`;
+        const o2 = document.createElement("option");
+        o2.value = code; o2.textContent = `${code} — ${label}`;
+        fromEl.appendChild(o1);
+        toEl.appendChild(o2);
+      });
+      fromEl.value = state.from;
+      toEl.value = state.to;
+    }
+
+    function saveCache() {
+      try {
+        localStorage.setItem("ara_fx_cache_v1", JSON.stringify({
+          savedAt: new Date().toISOString(),
+          from: state.from,
+          to: state.to,
+          ratesFromBase: state.ratesFromBase,
+          lkrRates: state.lkrRates,
+          history: state.history
+        }));
+      } catch {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem("ara_fx_cache_v1");
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p || typeof p.ratesFromBase !== "object") return null;
+        return p;
+      } catch {
+        return null;
+      }
+    }
+
+    function computeRate(from, to) {
+      if (from === to) return 1;
+      if (from === state.from && state.ratesFromBase[to]) return state.ratesFromBase[to];
+      if (to === "LKR" && state.lkrRates[from]) return state.lkrRates[from];
+      if (from === "LKR" && state.lkrRates[to]) return 1 / state.lkrRates[to];
+      if (state.lkrRates[from] && state.lkrRates[to]) return state.lkrRates[from] / state.lkrRates[to];
+      return null;
+    }
+
+    function renderConverter() {
+      const amt = Math.max(0, Number($("amountInput").value) || 0);
+      state.amount = amt;
+      const rate = computeRate(state.from, state.to);
+      if (rate === null) {
+        $("resultBig").textContent = "--";
+        $("resultSub").textContent = "Rate ලබාගැනීමට නොහැක.";
+        return;
+      }
+      const out = amt * rate;
+      $("resultBig").textContent = `${out.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${state.to}`;
+      $("resultSub").textContent = `1 ${state.from} = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${state.to}`;
+    }
+
+    function renderWatchlist() {
+      const list = $("watchlist");
+      list.innerHTML = "";
+      WATCH_CODES.forEach((code) => {
+        const entry = state.lkrRates[code];
+        const rate = typeof entry === "object" ? entry.rate : entry;
+        const delta = typeof entry === "object" ? entry.delta : null;
+        const meta = CURRENCIES.find((c) => c[0] === code);
+
+        const row = document.createElement("div");
+        row.className = "rate-row";
+
+        const left = document.createElement("div");
+        const cEl = document.createElement("div");
+        cEl.className = "rate-code";
+        cEl.textContent = `${code} / LKR`;
+        const nEl = document.createElement("div");
+        nEl.className = "rate-name";
+        nEl.textContent = meta ? meta[1] : code;
+        left.appendChild(cEl); left.appendChild(nEl);
+
+        const right = document.createElement("div");
+        right.className = "rate-val";
+        const vEl = document.createElement("div");
+        vEl.textContent = rate ? `₨ ${Number(rate).toFixed(2)}` : "--";
+        right.appendChild(vEl);
+
+        if (delta !== null && !isNaN(delta)) {
+          const dEl = document.createElement("div");
+          dEl.className = delta >= 0 ? "delta-pos" : "delta-neg";
+          dEl.textContent = `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(2)}%`;
+          right.appendChild(dEl);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function drawTrendChart() {
+      const canvas = $("trendCanvas");
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const pts = state.history;
+      if (!pts || pts.length < 2) {
+        ctx.fillStyle = "rgba(248,250,252,0.6)";
+        ctx.font = "12px sans-serif";
+        ctx.fillText("Trend දත්ත නැත", 12, rect.height / 2);
+        return;
+      }
+
+      const vals = pts.map((p) => p.rate);
+      const minV = Math.min(...vals);
+      const maxV = Math.max(...vals);
+      const span = Math.max(maxV - minV, 0.01);
+
+      const padX = 12, padY = 18;
+      const w = rect.width - padX * 2;
+      const h = rect.height - padY * 2;
+
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = padX + (i / (pts.length - 1)) * w;
+        const y = padY + (1 - (p.rate - minV) / span) * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(248,250,252,0.72)";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(`Min: ${minV.toFixed(2)}`, padX, rect.height - 3);
+      ctx.fillText(`Max: ${maxV.toFixed(2)}`, rect.width - 78, rect.height - 3);
+    }
+
+    async function fetchRates() {
+      $("status").textContent = "යාවත්කාලීන...";
+      $("error").textContent = "";
+
+      const baseUrl = `https://api.frankfurter.app/latest?from=${encodeURIComponent(state.from)}`;
+      const erUrl = "https://open.er-api.com/v6/latest/USD";
+      const end = new Date().toISOString().slice(0, 10);
+      const startDate = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const histUrl = `https://api.frankfurter.app/${startDate}..${end}?from=USD&to=LKR`;
+
+      if (!isSafeUrl(baseUrl) || !isSafeUrl(erUrl) || !isSafeUrl(histUrl)) return;
+
+      try {
+        const [fRes, eRes, hRes] = await Promise.allSettled([
+          fetch(baseUrl),
+          fetch(erUrl),
+          fetch(histUrl)
+        ]);
+
+        if (eRes.status === "fulfilled" && eRes.value.ok) {
+          const eData = await eRes.value.json();
+          const usdToLkr = eData?.rates?.LKR;
+          if (usdToLkr && eData.rates) {
+            const nextLkr = {};
+            WATCH_CODES.forEach((code) => {
+              const r = eData.rates[code];
+              if (r) nextLkr[code] = { rate: usdToLkr / r, delta: null };
+            });
+            state.lkrRates = nextLkr;
+          }
+        }
+
+        if (fRes.status === "fulfilled" && fRes.value.ok) {
+          const fData = await fRes.value.json();
+          if (fData && fData.rates) {
+            state.ratesFromBase = { ...fData.rates, [state.from]: 1 };
+          }
+        }
+
+        if (hRes.status === "fulfilled" && hRes.value.ok) {
+          const hData = await hRes.value.json();
+          if (hData && hData.rates) {
+            const entries = Object.entries(hData.rates)
+              .sort((a, b) => a[0].localeCompare(b[0]))
+              .map(([date, obj]) => ({ date, rate: obj.LKR }))
+              .filter((x) => typeof x.rate === "number");
+            if (entries.length >= 2) {
+              state.history = entries;
+              if (state.lkrRates.USD) {
+                const prev = entries[entries.length - 2].rate;
+                const last = entries[entries.length - 1].rate;
+                state.lkrRates.USD.delta = ((last - prev) / prev) * 100;
+              }
+            }
+          }
+        }
+
+        state.offline = false;
+        state.savedAt = new Date().toISOString();
+        saveCache();
+        $("status").textContent = "සජීවී";
+      } catch {
+        const cached = loadCache();
+        if (cached) {
+          state.ratesFromBase = cached.ratesFromBase || {};
+          state.lkrRates = cached.lkrRates || {};
+          state.history = cached.history || [];
+          state.offline = true;
+          state.savedAt = cached.savedAt;
+          $("status").textContent = "Offline";
+          $("error").textContent = "අන්තර්ජාල සබඳතාව නැත — cache දත්ත පෙන්වයි.";
+        } else {
+          $("status").textContent = "Offline";
+          $("error").textContent = "Rates ලබාගැනීමට නොහැකි විය.";
+        }
+      }
+
+      const stamp = state.savedAt ? new Date(state.savedAt) : new Date();
+      $("updated").textContent = `අවසන් යාවත්කාලීනය: ${stamp.toLocaleTimeString("si-LK", { hour: "2-digit", minute: "2-digit" })}`;
+      renderConverter();
+      renderWatchlist();
+      drawTrendChart();
+    }
+
+    initSelects();
+    const cachedInit = loadCache();
+    if (cachedInit) {
+      state.ratesFromBase = cachedInit.ratesFromBase || {};
+      state.lkrRates = cachedInit.lkrRates || {};
+      state.history = cachedInit.history || [];
+      state.savedAt = cachedInit.savedAt;
+      renderConverter();
+      renderWatchlist();
+      drawTrendChart();
+    }
+    fetchRates();
+
+    $("amountInput").addEventListener("input", renderConverter);
+    $("fromCurr").addEventListener("change", (e) => { state.from = e.target.value; fetchRates(); });
+    $("toCurr").addEventListener("change", (e) => { state.to = e.target.value; renderConverter(); });
+    $("swapBtn").addEventListener("click", () => {
+      const tmp = state.from;
+      state.from = state.to;
+      state.to = tmp;
+      $("fromCurr").value = state.from;
+      $("toCurr").value = state.to;
+      fetchRates();
+    });
+    $("refreshBtn").addEventListener("click", fetchRates);
+    window.addEventListener("resize", drawTrendChart);
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
