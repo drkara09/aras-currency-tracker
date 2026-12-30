@@ -1,11 +1,9 @@
-const CACHE_NAME = "aras-currency-pwa-v2";
+const CACHE_NAME = "aras-currency-pwa-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./aram.jpg"
 ];
 
 const ALLOWED_API_HOSTS = new Set([
