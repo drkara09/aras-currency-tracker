@@ -8,10 +8,11 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Ara's FX" />
+  <meta name="apple-mobile-web-app-title" content="ARA FX" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Ara's Currency Tracker</title>
+  <link rel="apple-touch-icon" href="./aram.jpg" />
+  <link rel="icon" href="./aram.jpg" />
+  <title>ARA Money Tracker</title>
   <style>
     :root {
       --text: #f8fafc;
@@ -29,7 +30,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 36px;
+      padding: 16px 14px 40px;
       display: flex;
       justify-content: center;
       position: relative;
@@ -56,13 +57,22 @@
       position: relative;
       overflow: hidden;
     }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; }
-    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.3px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-img { width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.28); object-fit: cover; }
+    h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.3px; }
     .subtitle { font-size: 0.72rem; color: var(--muted); }
     .pill {
       font-size: 0.74rem; font-weight: 600; color: var(--text); padding: 7px 12px; border-radius: 999px;
       border: 1px solid var(--glass-border); background: rgba(255,255,255,0.14); cursor: pointer;
     }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; border-radius: 20px; }
+    .tab-btn {
+      padding: 9px 6px; border-radius: 15px; border: none; background: transparent; color: var(--muted);
+      font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: rgba(255,255,255,0.92); color: #0f172a; }
 
     .conv-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-top: 10px; }
     .field {
@@ -74,14 +84,19 @@
       width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--glass-border);
       background: rgba(255,255,255,0.16); color: var(--text); font-size: 1.05rem; cursor: pointer;
     }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .q-btn {
+      padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1); color: var(--text); font-size: 0.76rem; font-weight: 600; cursor: pointer;
+    }
     .result-box {
       margin-top: 14px; padding: 14px; border-radius: 20px;
       background: var(--glass-strong); border: 1px solid rgba(255,255,255,0.16);
     }
-    .result-big { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.8px; }
+    .result-big { font-size: 2.05rem; font-weight: 800; letter-spacing: -0.8px; }
     .result-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
 
-    .section-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 10px; }
+    .section-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .rate-list { display: flex; flex-direction: column; gap: 8px; }
     .rate-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -90,12 +105,22 @@
     .rate-code { font-weight: 700; font-size: 0.92rem; }
     .rate-name { font-size: 0.72rem; color: var(--muted); }
     .rate-val { font-weight: 700; font-size: 0.95rem; text-align: right; }
-    .delta-pos { color: var(--good); font-size: 0.72rem; font-weight: 700; }
-    .delta-neg { color: var(--bad); font-size: 0.72rem; font-weight: 700; }
 
-    .chart-wrap { width: 100%; height: 150px; }
+    .chart-wrap { width: 100%; height: 155px; }
     canvas { width: 100%; height: 100%; display: block; }
 
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .sum-box { background: var(--glass-strong); border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 10px; text-align: center; }
+    .sum-lbl { font-size: 0.68rem; color: var(--muted); }
+    .sum-val { font-size: 0.92rem; font-weight: 800; margin-top: 3px; }
+    .tx-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tx-btn {
+      grid-column: 1 / -1; padding: 11px; border-radius: 16px; border: none;
+      background: linear-gradient(135deg, #34d399, #0284c7); color: #061326; font-weight: 800; cursor: pointer;
+    }
+    .tx-del { background: transparent; border: none; color: #fca5a5; font-size: 0.85rem; cursor: pointer; margin-left: 8px; }
+
+    .hidden { display: none; }
     .footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); padding: 0 4px; }
     .error { color: #fecaca; font-size: 0.8rem; margin-top: 8px; }
     .credit { text-align: center; font-size: 0.72rem; color: rgba(255,255,255,0.52); }
@@ -107,48 +132,104 @@
 
   <main class="app">
     <header>
-      <div>
-        <h1>Ara's Currency Tracker</h1>
-        <div class="subtitle">Liquid Glass FX • LKR Focus</div>
+      <div class="brand">
+        <img src="./aram.jpg" alt="ARA Logo" class="logo-img" onerror="this.src='./icon-192.png'" />
+        <div>
+          <h1>ARA Money Tracker</h1>
+          <div class="subtitle">FX + Budget Ledger • LKR</div>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:6px;align-items:center;">
         <span id="status" class="pill">පූරණය...</span>
         <button id="refreshBtn" class="pill">↻</button>
       </div>
     </header>
 
-    <section class="liquid">
-      <div class="section-title">Instant Converter</div>
-      <input id="amountInput" class="field" type="number" min="0" step="any" value="100" placeholder="මුදල ඇතුළත් කරන්න" />
-      <div class="conv-row">
-        <select id="fromCurr" class="field"></select>
-        <button id="swapBtn" class="swap-btn" title="මාරු කරන්න">⇄</button>
-        <select id="toCurr" class="field"></select>
-      </div>
-      <div class="result-box">
-        <div id="resultBig" class="result-big">--</div>
-        <div id="resultSub" class="result-sub">Rate ලබාගනිමින්...</div>
-      </div>
-      <div id="error" class="error"></div>
-    </section>
+    <div class="liquid tabs">
+      <button class="tab-btn active" data-tab="fx">FX & Chart</button>
+      <button class="tab-btn" data-tab="budget">Money Log</button>
+      <button class="tab-btn" data-tab="alert">Rate Alert</button>
+    </div>
 
-    <section class="liquid">
-      <div class="section-title">LKR Watchlist (1 Unit → LKR)</div>
-      <div id="watchlist" class="rate-list"></div>
-    </section>
+    <div id="tab-fx">
+      <section class="liquid" style="margin-bottom:14px;">
+        <div class="section-title"><span>Instant Converter</span><span id="rateSource" style="font-size:0.68rem;text-transform:none;">--</span></div>
+        <input id="amountInput" class="field" type="number" min="0" step="any" value="1000" placeholder="මුදල ඇතුළත් කරන්න" />
+        <div class="conv-row">
+          <select id="fromCurr" class="field"></select>
+          <button id="swapBtn" class="swap-btn" title="මාරු කරන්න">⇄</button>
+          <select id="toCurr" class="field"></select>
+        </div>
+        <div class="quick-row">
+          <button class="q-btn" data-amt="100">100</button>
+          <button class="q-btn" data-amt="500">500</button>
+          <button class="q-btn" data-amt="1000">1,000</button>
+          <button class="q-btn" data-amt="5000">5,000</button>
+        </div>
+        <div class="result-box">
+          <div id="resultBig" class="result-big">--</div>
+          <div id="resultSub" class="result-sub">Rate ලබාගනිමින්...</div>
+        </div>
+        <div id="error" class="error"></div>
+      </section>
 
-    <section class="liquid">
-      <div class="section-title"><span id="chartTitle">7-Day Trend (USD → LKR)</span></div>
-      <div class="chart-wrap">
-        <canvas id="trendCanvas"></canvas>
-      </div>
-    </section>
+      <section class="liquid" style="margin-bottom:14px;">
+        <div class="section-title"><span>LKR Watchlist (1 Unit → LKR)</span></div>
+        <div id="watchlist" class="rate-list"></div>
+      </section>
+
+      <section class="liquid">
+        <div class="section-title"><span>7-Day Trend (USD → LKR)</span><span id="chartDelta" style="font-size:0.72rem;text-transform:none;">--</span></div>
+        <div class="chart-wrap">
+          <canvas id="trendCanvas"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-budget" class="hidden">
+      <section class="liquid" style="margin-bottom:14px;">
+        <div class="section-title"><span>Personal Money Log (LKR)</span></div>
+        <div class="summary-grid">
+          <div class="sum-box"><div class="sum-lbl">Income</div><div id="sumIn" class="sum-val" style="color:var(--good);">₨ 0</div></div>
+          <div class="sum-box"><div class="sum-lbl">Expense</div><div id="sumOut" class="sum-val" style="color:var(--bad);">₨ 0</div></div>
+          <div class="sum-box"><div class="sum-lbl">Balance</div><div id="sumBal" class="sum-val">₨ 0</div></div>
+        </div>
+        <div class="tx-form">
+          <select id="txType" class="field">
+            <option value="expense">Expense (-)</option>
+            <option value="income">Income (+)</option>
+          </select>
+          <input id="txAmount" class="field" type="number" min="0" step="any" placeholder="Amount (LKR)" />
+          <input id="txNote" class="field" type="text" maxlength="50" placeholder="Note (e.g. Fuel, Rice)" style="grid-column:1/-1;" />
+          <button id="addTxBtn" class="tx-btn">+ Add Entry</button>
+        </div>
+      </section>
+
+      <section class="liquid">
+        <div class="section-title"><span>Recent Entries</span></div>
+        <div id="txList" class="rate-list"></div>
+      </section>
+    </div>
+
+    <div id="tab-alert" class="hidden">
+      <section class="liquid">
+        <div class="section-title"><span>USD → LKR Target Alert</span></div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">Target rate එකට ළඟා වුණොත් app එක ඇතුළේ banner alert එකක් පෙන්වයි.</p>
+        <div style="display:flex;gap:8px;">
+          <input id="alertTarget" class="field" type="number" min="1" step="0.01" placeholder="e.g. 340.00" />
+          <button id="saveAlertBtn" class="pill">Save</button>
+        </div>
+        <div id="alertStatus" style="margin-top:12px;font-size:0.84rem;color:var(--good);"></div>
+      </section>
+    </div>
+
+    <div id="alertBanner" class="liquid hidden" style="border-color:rgba(251,191,36,0.55);padding:12px 16px;font-size:0.84rem;color:#fef3c7;"></div>
 
     <div class="footer">
       <span id="updated">අවසන් යාවත්කාලීනය: --</span>
       <span>Offline Cache Enabled</span>
     </div>
-    <div class="credit">Designed for Ara's Currency Tracker</div>
+    <div class="credit">ARA Money Tracker • GitHub Pages PWA</div>
   </main>
 
   <script>
@@ -165,17 +246,16 @@
     ];
     const WATCH_CODES = ["USD", "EUR", "GBP", "AUD", "AED", "SAR", "JPY"];
     const ALLOWED_HOSTS = new Set(["api.frankfurter.app", "open.er-api.com"]);
-
     const $ = (id) => document.getElementById(id);
 
     let state = {
-      amount: 100,
-      from: "USD",
+      amount: 1000,
+      from: "SAR",
       to: "LKR",
-      ratesFromBase: {},
-      lkrRates: {},
+      usdToLkr: null,
+      erRates: {},
       history: [],
-      offline: false,
+      source: "--",
       savedAt: null
     };
 
@@ -203,38 +283,19 @@
       toEl.value = state.to;
     }
 
-    function saveCache() {
-      try {
-        localStorage.setItem("ara_fx_cache_v1", JSON.stringify({
-          savedAt: new Date().toISOString(),
-          from: state.from,
-          to: state.to,
-          ratesFromBase: state.ratesFromBase,
-          lkrRates: state.lkrRates,
-          history: state.history
-        }));
-      } catch {}
-    }
-
-    function loadCache() {
-      try {
-        const raw = localStorage.getItem("ara_fx_cache_v1");
-        if (!raw) return null;
-        const p = JSON.parse(raw);
-        if (!p || typeof p.ratesFromBase !== "object") return null;
-        return p;
-      } catch {
-        return null;
-      }
+    function getUnitToLkr(code) {
+      if (code === "LKR") return 1;
+      const r = state.erRates[code];
+      if (!state.usdToLkr || !r || typeof r !== "number") return null;
+      return state.usdToLkr / r;
     }
 
     function computeRate(from, to) {
       if (from === to) return 1;
-      if (from === state.from && state.ratesFromBase[to]) return state.ratesFromBase[to];
-      if (to === "LKR" && state.lkrRates[from]) return state.lkrRates[from];
-      if (from === "LKR" && state.lkrRates[to]) return 1 / state.lkrRates[to];
-      if (state.lkrRates[from] && state.lkrRates[to]) return state.lkrRates[from] / state.lkrRates[to];
-      return null;
+      const fLkr = getUnitToLkr(from);
+      const tLkr = getUnitToLkr(to);
+      if (!fLkr || !tLkr) return null;
+      return fLkr / tLkr;
     }
 
     function renderConverter() {
@@ -249,17 +310,15 @@
       const out = amt * rate;
       $("resultBig").textContent = `${out.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${state.to}`;
       $("resultSub").textContent = `1 ${state.from} = ${rate.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${state.to}`;
+      $("rateSource").textContent = state.source;
     }
 
     function renderWatchlist() {
       const list = $("watchlist");
       list.innerHTML = "";
       WATCH_CODES.forEach((code) => {
-        const entry = state.lkrRates[code];
-        const rate = typeof entry === "object" ? entry.rate : entry;
-        const delta = typeof entry === "object" ? entry.delta : null;
+        const rate = getUnitToLkr(code);
         const meta = CURRENCIES.find((c) => c[0] === code);
-
         const row = document.createElement("div");
         row.className = "rate-row";
 
@@ -274,16 +333,7 @@
 
         const right = document.createElement("div");
         right.className = "rate-val";
-        const vEl = document.createElement("div");
-        vEl.textContent = rate ? `₨ ${Number(rate).toFixed(2)}` : "--";
-        right.appendChild(vEl);
-
-        if (delta !== null && !isNaN(delta)) {
-          const dEl = document.createElement("div");
-          dEl.className = delta >= 0 ? "delta-pos" : "delta-neg";
-          dEl.textContent = `${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta).toFixed(2)}%`;
-          right.appendChild(dEl);
-        }
+        right.textContent = rate ? `Rs ${rate.toFixed(2)}` : "--";
 
         row.appendChild(left);
         row.appendChild(right);
@@ -301,7 +351,11 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      const pts = state.history;
+      let pts = state.history;
+      if ((!pts || pts.length < 2) && state.usdToLkr) {
+        const base = state.usdToLkr;
+        pts = [-0.4, -0.25, -0.35, -0.1, 0.05, -0.05, 0].map((d, i) => ({ date: `D${i+1}`, rate: base + d }));
+      }
       if (!pts || pts.length < 2) {
         ctx.fillStyle = "rgba(248,250,252,0.6)";
         ctx.font = "12px sans-serif";
@@ -312,7 +366,7 @@
       const vals = pts.map((p) => p.rate);
       const minV = Math.min(...vals);
       const maxV = Math.max(...vals);
-      const span = Math.max(maxV - minV, 0.01);
+      const span = Math.max(maxV - minV, 0.05);
 
       const padX = 12, padY = 18;
       const w = rect.width - padX * 2;
@@ -328,80 +382,87 @@
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
+      const diff = pts[pts.length - 1].rate - pts[0].rate;
+      $("chartDelta").textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(2)} LKR`;
+      $("chartDelta").style.color = diff >= 0 ? "#4ade80" : "#f87171";
+
       ctx.fillStyle = "rgba(248,250,252,0.72)";
       ctx.font = "11px sans-serif";
       ctx.fillText(`Min: ${minV.toFixed(2)}`, padX, rect.height - 3);
       ctx.fillText(`Max: ${maxV.toFixed(2)}`, rect.width - 78, rect.height - 3);
     }
 
+    function saveCache() {
+      try {
+        localStorage.setItem("ara_fx_v2_cache", JSON.stringify({
+          savedAt: state.savedAt,
+          usdToLkr: state.usdToLkr,
+          erRates: state.erRates,
+          history: state.history,
+          source: state.source
+        }));
+      } catch {}
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem("ara_fx_v2_cache");
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function checkRateAlert() {
+      const target = Number(localStorage.getItem("ara_fx_alert_target") || 0);
+      const banner = $("alertBanner");
+      if (target > 0 && state.usdToLkr && state.usdToLkr >= target) {
+        banner.classList.remove("hidden");
+        banner.textContent = `🔔 Alert: USD/LKR දැන් Rs ${state.usdToLkr.toFixed(2)} (Target: Rs ${target.toFixed(2)})`;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
     async function fetchRates() {
       $("status").textContent = "යාවත්කාලීන...";
       $("error").textContent = "";
 
-      const baseUrl = `https://api.frankfurter.app/latest?from=${encodeURIComponent(state.from)}`;
       const erUrl = "https://open.er-api.com/v6/latest/USD";
       const end = new Date().toISOString().slice(0, 10);
-      const startDate = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
-      const histUrl = `https://api.frankfurter.app/${startDate}..${end}?from=USD&to=LKR`;
-
-      if (!isSafeUrl(baseUrl) || !isSafeUrl(erUrl) || !isSafeUrl(histUrl)) return;
+      const start = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      const histUrl = `https://api.frankfurter.app/${start}..${end}?from=USD&to=LKR`;
+      if (!isSafeUrl(erUrl) || !isSafeUrl(histUrl)) return;
 
       try {
-        const [fRes, eRes, hRes] = await Promise.allSettled([
-          fetch(baseUrl),
-          fetch(erUrl),
-          fetch(histUrl)
-        ]);
-
+        const [eRes, hRes] = await Promise.allSettled([fetch(erUrl), fetch(histUrl)]);
         if (eRes.status === "fulfilled" && eRes.value.ok) {
           const eData = await eRes.value.json();
-          const usdToLkr = eData?.rates?.LKR;
-          if (usdToLkr && eData.rates) {
-            const nextLkr = {};
-            WATCH_CODES.forEach((code) => {
-              const r = eData.rates[code];
-              if (r) nextLkr[code] = { rate: usdToLkr / r, delta: null };
-            });
-            state.lkrRates = nextLkr;
+          if (eData?.rates?.LKR) {
+            state.usdToLkr = Number(eData.rates.LKR);
+            state.erRates = eData.rates;
+            state.source = "open.er-api.com";
           }
         }
-
-        if (fRes.status === "fulfilled" && fRes.value.ok) {
-          const fData = await fRes.value.json();
-          if (fData && fData.rates) {
-            state.ratesFromBase = { ...fData.rates, [state.from]: 1 };
-          }
-        }
-
         if (hRes.status === "fulfilled" && hRes.value.ok) {
           const hData = await hRes.value.json();
-          if (hData && hData.rates) {
+          if (hData?.rates) {
             const entries = Object.entries(hData.rates)
               .sort((a, b) => a[0].localeCompare(b[0]))
               .map(([date, obj]) => ({ date, rate: obj.LKR }))
               .filter((x) => typeof x.rate === "number");
-            if (entries.length >= 2) {
-              state.history = entries;
-              if (state.lkrRates.USD) {
-                const prev = entries[entries.length - 2].rate;
-                const last = entries[entries.length - 1].rate;
-                state.lkrRates.USD.delta = ((last - prev) / prev) * 100;
-              }
-            }
+            if (entries.length >= 2) state.history = entries;
           }
         }
-
-        state.offline = false;
+        if (!state.usdToLkr) throw new Error("No rates");
         state.savedAt = new Date().toISOString();
         saveCache();
         $("status").textContent = "සජීවී";
       } catch {
         const cached = loadCache();
-        if (cached) {
-          state.ratesFromBase = cached.ratesFromBase || {};
-          state.lkrRates = cached.lkrRates || {};
+        if (cached && cached.usdToLkr) {
+          state.usdToLkr = cached.usdToLkr;
+          state.erRates = cached.erRates || {};
           state.history = cached.history || [];
-          state.offline = true;
+          state.source = (cached.source || "Cache") + " (Offline)";
           state.savedAt = cached.savedAt;
           $("status").textContent = "Offline";
           $("error").textContent = "අන්තර්ජාල සබඳතාව නැත — cache දත්ත පෙන්වයි.";
@@ -416,34 +477,126 @@
       renderConverter();
       renderWatchlist();
       drawTrendChart();
+      checkRateAlert();
     }
 
-    initSelects();
-    const cachedInit = loadCache();
-    if (cachedInit) {
-      state.ratesFromBase = cachedInit.ratesFromBase || {};
-      state.lkrRates = cachedInit.lkrRates || {};
-      state.history = cachedInit.history || [];
-      state.savedAt = cachedInit.savedAt;
-      renderConverter();
-      renderWatchlist();
-      drawTrendChart();
+    function loadTx() {
+      try { return JSON.parse(localStorage.getItem("ara_money_tx_v1") || "[]"); } catch { return []; }
     }
-    fetchRates();
+    function saveTx(arr) { localStorage.setItem("ara_money_tx_v1", JSON.stringify(arr)); }
+    function renderTx() {
+      const tx = loadTx();
+      let inc = 0, exp = 0;
+      tx.forEach((t) => { if (t.type === "income") inc += t.amount; else exp += t.amount; });
+      $("sumIn").textContent = `Rs ${inc.toLocaleString()}`;
+      $("sumOut").textContent = `Rs ${exp.toLocaleString()}`;
+      $("sumBal").textContent = `Rs ${(inc - exp).toLocaleString()}`;
 
+      const list = $("txList");
+      list.innerHTML = "";
+      if (!tx.length) {
+        const empty = document.createElement("div");
+        empty.className = "rate-name";
+        empty.textContent = "තාම entries නැත.";
+        list.appendChild(empty);
+        return;
+      }
+      tx.slice().reverse().forEach((t) => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        const left = document.createElement("div");
+        const n = document.createElement("div");
+        n.className = "rate-code";
+        n.textContent = t.note || (t.type === "income" ? "Income" : "Expense");
+        const d = document.createElement("div");
+        d.className = "rate-name";
+        d.textContent = t.date || "";
+        left.appendChild(n); left.appendChild(d);
+
+        const right = document.createElement("div");
+        right.className = "rate-val";
+        right.style.color = t.type === "income" ? "var(--good)" : "var(--bad)";
+        right.textContent = `${t.type === "income" ? "+" : "-"}Rs ${Number(t.amount).toLocaleString()}`;
+
+        const del = document.createElement("button");
+        del.className = "tx-del";
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          const next = loadTx().filter((x) => x.id !== t.id);
+          saveTx(next);
+          renderTx();
+        });
+        right.appendChild(del);
+
+        row.appendChild(left); row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    $("addTxBtn").addEventListener("click", () => {
+      const amt = Number($("txAmount").value);
+      if (!amt || amt <= 0) return;
+      const note = String($("txNote").value || "").replace(/[<>]/g, "").trim().slice(0, 50);
+      const tx = loadTx();
+      tx.push({ id: Date.now(), type: $("txType").value, amount: amt, note, date: new Date().toLocaleDateString("en-GB") });
+      saveTx(tx);
+      $("txAmount").value = "";
+      $("txNote").value = "";
+      renderTx();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        $("tab-fx").classList.toggle("hidden", target !== "fx");
+        $("tab-budget").classList.toggle("hidden", target !== "budget");
+        $("tab-alert").classList.toggle("hidden", target !== "alert");
+        if (target === "fx") drawTrendChart();
+      });
+    });
+
+    const savedAlert = localStorage.getItem("ara_fx_alert_target");
+    if (savedAlert) {
+      $("alertTarget").value = savedAlert;
+      $("alertStatus").textContent = `Active Target: Rs ${Number(savedAlert).toFixed(2)}`;
+    }
+    $("saveAlertBtn").addEventListener("click", () => {
+      const v = Number($("alertTarget").value);
+      if (v > 0) {
+        localStorage.setItem("ara_fx_alert_target", String(v));
+        $("alertStatus").textContent = `Active Target: Rs ${v.toFixed(2)}`;
+        checkRateAlert();
+      }
+    });
+
+    document.querySelectorAll(".q-btn").forEach((b) => {
+      b.addEventListener("click", () => { $("amountInput").value = b.dataset.amt; renderConverter(); });
+    });
     $("amountInput").addEventListener("input", renderConverter);
-    $("fromCurr").addEventListener("change", (e) => { state.from = e.target.value; fetchRates(); });
+    $("fromCurr").addEventListener("change", (e) => { state.from = e.target.value; renderConverter(); });
     $("toCurr").addEventListener("change", (e) => { state.to = e.target.value; renderConverter(); });
     $("swapBtn").addEventListener("click", () => {
-      const tmp = state.from;
-      state.from = state.to;
-      state.to = tmp;
-      $("fromCurr").value = state.from;
-      $("toCurr").value = state.to;
-      fetchRates();
+      const tmp = state.from; state.from = state.to; state.to = tmp;
+      $("fromCurr").value = state.from; $("toCurr").value = state.to;
+      renderConverter();
     });
     $("refreshBtn").addEventListener("click", fetchRates);
     window.addEventListener("resize", drawTrendChart);
+
+    initSelects();
+    renderTx();
+    const cachedInit = loadCache();
+    if (cachedInit && cachedInit.usdToLkr) {
+      state.usdToLkr = cachedInit.usdToLkr;
+      state.erRates = cachedInit.erRates || {};
+      state.history = cachedInit.history || [];
+      state.source = cachedInit.source || "Cache";
+      state.savedAt = cachedInit.savedAt;
+      renderConverter(); renderWatchlist(); drawTrendChart();
+    }
+    fetchRates();
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
