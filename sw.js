@@ -1,4 +1,4 @@
-const CACHE_NAME = "aras-currency-pwa-v1";
+const CACHE_NAME = "aras-currency-pwa-v2";
 const ASSETS = [
   "./",
   "./index.html",
